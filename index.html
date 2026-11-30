@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #121212;
+    }
+
+    .calculator {
+      background-color: #1e1e1e;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      width: 320px;
+    }
+
+    #display {
+      width: 100%;
+      height: 70px;
+      background-color: #2c2c2c;
+      border: none;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 2rem;
+      text-align: right;
+      padding: 0 15px;
+      margin-bottom: 20px;
+      outline: none;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      height: 60px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      cursor: pointer;
+      background-color: #333333;
+      color: #ffffff;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover {
+      background-color: #444444;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .operator {
+      background-color: #ff9500;
+      color: #ffffff;
+    }
+
+    .operator:hover {
+      background-color: #ffaa33;
+    }
+
+    .action {
+      background-color: #555555;
+    }
+
+    .action:hover {
+      background-color: #666666;
+    }
+
+    .equals {
+      background-color: #28a745;
+      grid-column: span 2;
+    }
+
+    .equals:hover {
+      background-color: #32c253;
+    }
+
+    .zero {
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <input type="text" id="display" readonly placeholder="0">
+    <div class="buttons">
+      <button class="action" onclick="clearDisplay()">C</button>
+      <button class="action" onclick="deleteLast()">DEL</button>
+      <button class="operator" onclick="appendValue('/')">÷</button>
+      <button class="operator" onclick="appendValue('*')">×</button>
+
+      <button onclick="appendValue('7')">7</button>
+      <button onclick="appendValue('8')">8</button>
+      <button onclick="appendValue('9')">9</button>
+      <button class="operator" onclick="appendValue('-')">−</button>
+
+      <button onclick="appendValue('4')">4</button>
+      <button onclick="appendValue('5')">5</button>
+      <button onclick="appendValue('6')">6</button>
+      <button class="operator" onclick="appendValue('+')">+</button>
+
+      <button onclick="appendValue('1')">1</button>
+      <button onclick="appendValue('2')">2</button>
+      <button onclick="appendValue('3')">3</button>
+      <button onclick="appendValue('.')">.</button>
+
+      <button class="zero" onclick="appendValue('0')">0</button>
+      <button class="equals" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+
+    function appendValue(value) {
+      if (display.value === 'Error') {
+        display.value = '';
+      }
+      display.value += value;
+    }
+
+    function clearDisplay() {
+      display.value = '';
+    }
+
+    function deleteLast() {
+      if (display.value === 'Error') {
+        display.value = '';
+      } else {
+        display.value = display.value.slice(0, -1);
+      }
+    }
+
+    function calculate() {
+      try {
+        if (!display.value) return;
+        // Strip anything other than numbers, basic math operators, and decimals
+        const sanitized = display.value.replace(/[^0-9+\-*/.]/g, '');
+        const result = Function('"use strict"; return (' + sanitized + ')')();
+        
+        if (!isFinite(result) || isNaN(result)) {
+          display.value = 'Error';
+        } else {
+          // Round slightly to prevent floating-point issues like 0.1 + 0.2 = 0.30000000000000004
+          display.value = Math.round(result * 1e10) / 1e10;
+        }
+      } catch (e) {
+        display.value = 'Error';
+      }
+    }
+
+    // Keyboard support
+    document.addEventListener('keydown', (event) => {
+      const key = event.key;
+      if ((key >= '0' && key <= '9') || ['+', '-', '*', '/', '.'].includes(key)) {
+        appendValue(key);
+      } else if (key === 'Enter' || key === '=') {
+        event.preventDefault();
+        calculate();
+      } else if (key === 'Backspace') {
+        deleteLast();
+      } else if (key === 'Escape' || key.toLowerCase() === 'c') {
+        clearDisplay();
+      }
+    });
+  </script>
+
+</body>
+</html>
